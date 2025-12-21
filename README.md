@@ -1,13 +1,15 @@
 # NexDash Case Study
 
 For task 1, two solutions are provided. 
- 1) An explanatory Jupyter Notebook, which explains all of the modelling and functions in detail. You can play with the arguments easily and experiment.Please go through this first to understand the modeling.#
+ 1) An explanatory Jupyter Notebook, task1.ipynb, which explains all of the modelling and functions in detail. You can play with the arguments easily and experiment.Please go through this first to understand the modeling.#
 
   2) A structured code under src with seperate modules and quick tests for the modules under test_modular.py. This has the extra feature that the incoming truck initial conditions are read from csv files. 
 
 - You can define your own fleet as an csv or use the mock data under \truck_data.
 
 - You can change the initial values of the similation under src/config.py
+
+For task 2, only a Jupyter Notebook, task2.ipynb, is implemented.
 
 ## Quick Start
 
