@@ -1,6 +1,13 @@
-# NexDash Fleet Optimization
+# NexDash Case Study
 
-Electric vehicle fleet charging optimization tool that minimizes energy costs while meeting truck charging requirements.
+For task 1, two solutions are provided. 
+ 1) An explanatory Jupyter Notebook, which explains all of the modelling and functions in detail. You can play with the arguments easily and experiment.Please go through this first to understand the modeling.#
+
+  2) A structured code under src with seperate modules and quick tests for the modules under test_modular.py. This has the extra feature that the incoming truck initial conditions are read from csv files. 
+
+- You can define your own fleet as an csv or use the mock data under \truck_data.
+
+- You can change the initial values of the similation under src/config.py
 
 ## Quick Start
 
@@ -44,30 +51,6 @@ python3 -m src.main --fleet-csv truck_data/fleet.csv
 python3 -m src.main --generate-sample-csv truck_data/my_fleet.csv
 ```
 
-### 3. Use as a Python Module
-
-See `example_usage.py` for detailed examples:
-
-```python
-from src.data.fleet_loader import make_homogeneous_fleet
-from src.optimization.solver import solve_fleet
-from src.visualization.plotting import plot_fleet_solution
-
-# Create fleet
-fleet = make_homogeneous_fleet(n_trucks=10)
-
-# Optimize charging schedule
-p_opt, s_opt, result = solve_fleet(
-    fleet,
-    use_v2g=False,
-    use_ems=False,
-    verbose=True
-)
-
-# Visualize results
-plot_fleet_solution(p_opt, s_opt)
-```
-
 ## Testing
 
 ### Run Basic Tests
@@ -93,9 +76,3 @@ This will test:
 - **Custom fleets**: Load heterogeneous fleets from CSV files
 - **Visualization**: Automatic plotting of charging schedules and SOC curves
 
-## Requirements
-
-- Python 3.7+
-- numpy
-- scipy
-- matplotlib
