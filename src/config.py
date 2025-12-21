@@ -15,12 +15,12 @@ time_slots = np.arange(T)
 # Electricity Prices (€/kWh)
 # -------------------------------------------
 hourly_prices = np.array([
-    0.089,  # 18-19
+    0.3,  # 18-19
     0.077,  # 19-20
     0.069,  # 20-21
     0.059,  # 21-22
     0.049,  # 22-23
-    0.029,  # 23-24
+    0.009,  # 23-24
     0.075,  # 00-01
     0.071,  # 01-02
     0.066,  # 02-03
@@ -35,7 +35,7 @@ prices = np.repeat(hourly_prices, int(1 / dt))
 # -------------------------------------------
 # Default Battery & Depot Parameters
 # -------------------------------------------
-E_batt = 600.0          # kWh, battery capacity (per truck)
+E_batt = 400.0          # kWh, battery capacity (per truck)
 eta_ch = 0.95           # charging efficiency
 eta_dis = 0.90          # discharging efficiency for V2G
 P_ch = 300.0            # kW max charging power per truck
