@@ -1,117 +1,101 @@
-# EV Fleet Smart Charging & V2G Optimization
+# NexDash Fleet Optimization
 
-This project provides a complete optimization framework for electric truck depot charging. It minimizes energy cost while respecting real-world physical, economic, and operational constraints.
+Electric vehicle fleet charging optimization tool that minimizes energy costs while meeting truck charging requirements.
 
----
+## Quick Start
 
-## 📌 Key Capabilities
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-- Optimal charging schedule for individual trucks
-- Fleet-wide charging under shared grid limits
-- Support for heterogeneous trucks (different SoC, chargers, schedules)
-- Non-linear CC–CV charging curve modeling
-- Time-varying electricity price input
-- EMS willingness-to-pay throttling
-- Vehicle-to-Grid (V2G) bidirectional power flow
-- Data-driven via a single CSV fleet file
+### 2. Run the Application
 
----
+**Default optimization (10 trucks, no EMS, no V2G):**
+```bash
+python3 -m src.main
+```
 
-## ⚡ Core Idea
+**Run specific tasks:**
+```bash
+# Task 1.1: Single truck
+python3 -m src.main --task 1.1
 
-We determine **when and how fast to charge** each vehicle such that:
+# Task 1.2: Multiple trucks (default 10)
+python3 -m src.main --task 1.2 --n-trucks 5
 
-- required state of charge (SoC) is achieved before departure
-- the depot grid connection (e.g., 300 kW) is never exceeded
-- electricity costs are minimized
-- optional EMS logic avoids expensive hours
-- optional V2G enables arbitrage in profitable windows
+# Task 1.3: With Energy Management System (EMS)
+python3 -m src.main --task 1.3
 
-All trucks share the same depot but may differ in:
+# Task 1.4: With Vehicle-to-Grid (V2G)
+python3 -m src.main --task 1.4
 
-- arrival time
-- departure time
-- SoC targets
-- minimum reserves
-- charger power
-- V2G limits
+# Heterogeneous fleet
+python3 -m src.main --task hetero
+```
 
----
+**Load fleet from CSV:**
+```bash
+python3 -m src.main --fleet-csv truck_data/fleet.csv
+```
 
-## 🔋 Battery & Charging Model
+**Generate sample fleet CSV:**
+```bash
+python3 -m src.main --generate-sample-csv truck_data/my_fleet.csv
+```
 
-### State of Charge Dynamics
+### 3. Use as a Python Module
 
-For truck \( i \) and timestep \( t \):
+See `example_usage.py` for detailed examples:
 
-\[
-s_{i,t+1} = s_{i,t} +
-\begin{cases}
-\eta_\text{ch} \cdot \frac{P_{i,t} \Delta t}{E_\text{batt}}, & P_{i,t} \ge 0 \\
-\eta_\text{dis} \cdot \frac{P_{i,t} \Delta t}{E_\text{batt}}, & P_{i,t} < 0
-\end{cases}
-\]
+```python
+from src.data.fleet_loader import make_homogeneous_fleet
+from src.optimization.solver import solve_fleet
+from src.visualization.plotting import plot_fleet_solution
 
-### Non-linear CC–CV charging curve
+# Create fleet
+fleet = make_homogeneous_fleet(n_trucks=10)
 
-Charging power decreases with SoC:
+# Optimize charging schedule
+p_opt, s_opt, result = solve_fleet(
+    fleet,
+    use_v2g=False,
+    use_ems=False,
+    verbose=True
+)
 
-\[
-P_\max(s) = P_\text{min} + \frac{P_\text{plateau} - P_\text{min}}{1 + e^{k(s - s_\text{mid})}}
-\]
+# Visualize results
+plot_fleet_solution(p_opt, s_opt)
+```
 
-This captures:
+## Testing
 
-- constant-current phase
-- constant-voltage taper near high SoC
-- negligible charging at 100%
+### Run Basic Tests
+The project includes a simple test script to verify all modules work correctly:
 
----
+```bash
+python3 test_modular.py
+```
 
-## 🧠 Optimization Problem
+This will test:
+- Fleet creation (homogeneous fleets)
+- Loading fleets from CSV files
+- All module imports and basic functionality
+- Configuration settings
 
-### Decision variable
 
-\[
-P_{i,t} \quad \text{charging (+) or discharging (−)}
-\]
+## Features
 
-### Objective
+- **Task 1.1**: Single truck optimization
+- **Task 1.2**: Multi-truck fleet optimization
+- **Task 1.3**: Energy Management System (EMS) integration
+- **Task 1.4**: Vehicle-to-Grid (V2G) capabilities
+- **Custom fleets**: Load heterogeneous fleets from CSV files
+- **Visualization**: Automatic plotting of charging schedules and SOC curves
 
-\[
-\min \sum_{t=1}^{T} \pi_t \cdot \Delta t \cdot \left( \sum_{i=1}^{N} P_{i,t} \right)
-\]
+## Requirements
 
-### Constraints
-
-- SoC dynamics
-- SoC bounds \([s_\text{min}, 1]\)
-- final SoC target per truck
-- CC–CV charging limit \( P_{i,t} \le P_\max(s_{i,t}) \)
-- depot grid constraint:
-  \[
-  \sum_{i} P_{i,t} \le P_\text{grid,max}
-  \]
-- availability windows
-- EMS:
-  \[
-  P_{i,t} = 0 \quad \text{if } \pi_t > \pi_\text{wtp}
-  \]
-- V2G:
-  \[
-  P_{i,t} \ge -P_{v2g,i}
-  \]
-
-Solved via `scipy.optimize.minimize` (SLSQP).
-
----
-
-## 📁 Input Data — `fleet.csv`
-
-One row per truck:
-
-```csv
-truck_id,soc_init,soc_target,soc_min,P_ch,P_v2g,arrival_hour,departure_hour
-1,0.10,0.90,0.10,300,150,18.0,32.0
-2,0.20,0.95,0.12,250,150,19.0,31.5
-3,0.30,0.85,0.15,200,100,20.0,33.0
+- Python 3.7+
+- numpy
+- scipy
+- matplotlib

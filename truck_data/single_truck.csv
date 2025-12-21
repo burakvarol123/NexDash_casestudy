@@ -1,0 +1,2 @@
+E_batt,eta_ch,eta_dis,P_ch,P_v2g,soc_init,soc_target,arrival_slot
+600,0.95,0.90,300,150,0.10,0.90,0
